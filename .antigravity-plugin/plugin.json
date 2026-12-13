@@ -1,0 +1,9 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "xqcstack",
+  "displayName": "xqcstack",
+  "version": "0.1.0",
+  "description": "Prompt like XQC: agent skills for swarming subagents, ultra mode, super overload, cook mode, narrated play-tests and good cop / bad cop reviews.",
+  "author": { "name": "lucifertrj" },
+  "logo": "assets/xqc.png"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "xqcstack",
+  "owner": { "name": "lucifertrj" },
+  "plugins": [
+    {
+      "name": "xqcstack",
+      "source": "./",
+      "description": "Prompt like XQC: swarm it, cook it, review it."
+    }
+  ]
+}
