@@ -24,28 +24,27 @@
 ### Claude Code
 
 ```bash
-claude plugin marketplace add lucifertrj/xqcstack
-claude plugin install xqcstack@xqcstack
+/plugin marketplace add lucifertrj/xqcstack
+/plugin install xqcstack@xqcstack
 ```
 
-Or for one session: `claude --plugin-dir /path/to/xqcstack`. In Cursor, the plugin is defined by `.cursor-plugin/plugin.json`. Or copy `skills/*` into `~/.claude/skills/`.
+From a terminal, the same thing is `claude plugin marketplace add lucifertrj/xqcstack` then `claude plugin install xqcstack@xqcstack`. To update later: `claude plugin update xqcstack`.
 
 ### Codex
 
 ```bash
 codex plugin marketplace add lucifertrj/xqcstack
+codex plugin add xqcstack@xqcstack
 ```
 
-Then install **xqcstack** from the Plugins Directory in the ChatGPT desktop app. Codex reads the plugin from `plugin.json` and the catalog from `.claude-plugin/marketplace.json`.
-
-Skills only, no plugin:
+To update later:
 
 ```bash
-git clone https://github.com/lucifertrj/xqcstack.git
-mkdir -p ~/.agents/skills && cp -R xqcstack/skills/* ~/.agents/skills/
+codex plugin marketplace upgrade xqcstack
+codex plugin add xqcstack@xqcstack
 ```
 
-Codex picks a skill when your prompt matches it ("swarm it"). Call one by name with `$swarm`, or run `/skills` to list them.
+You can also install **xqcstack** from the Plugins Directory in the ChatGPT desktop app.
 
 ### Antigravity
 
@@ -53,20 +52,63 @@ Codex picks a skill when your prompt matches it ("swarm it"). Call one by name w
 agy plugin install https://github.com/lucifertrj/xqcstack
 ```
 
-The manifest is `.antigravity-plugin/plugin.json`. Skills only: copy `skills/*` into `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace). Call a skill by name with `/swarm`.
-
 ### Grok Build
 
-In the Agents Window, open **Customize**, choose **From GitHub Repository**, enter `lucifertrj/xqcstack`, then **Install** at project or user scope. It reads `.cursor-plugin/marketplace.json`.
+In the Agents Window, open **Customize**, choose **From GitHub Repository**, enter `lucifertrj/xqcstack`, then **Install** at project or user scope.
 
-Skills only:
+### Any other agent
+
+One command with the [`skills`](https://github.com/vercel-labs/skills) CLI. It works with Cursor, Codex, Copilot, Gemini CLI, opencode and more. Add `-g` to install globally.
+
+```bash
+npx skills add https://github.com/lucifertrj/xqcstack            # all six skills
+npx skills add https://github.com/lucifertrj/xqcstack --skill swarm   # just one
+```
+
+<details>
+<summary>No installer? Copy the skills yourself</summary>
 
 ```bash
 git clone https://github.com/lucifertrj/xqcstack.git
-mkdir -p ~/.agents/skills && cp -R xqcstack/skills/* ~/.agents/skills/
+mkdir -p ~/.claude/skills && cp -R xqcstack/skills/* ~/.claude/skills/
 ```
 
-Grok Build also loads `~/.claude/skills/` and `~/.codex/skills/`, so a copy you already made for Claude Code works too. Call a skill by typing `/` in Agent chat.
+Then restart your agent. Swap `~/.claude/skills/` for your agent's skills folder from the table below. For one Claude Code session without installing, run `claude --plugin-dir /path/to/xqcstack`.
+
+</details>
+
+### Also works with
+
+Each agent reads the plugin manifest or skills folder below.
+
+| Agent | Plugin manifest | Skills folder (copy `skills/*` here) |
+|:------|:----------------|:--------------------------------------|
+| Claude Code | `.claude-plugin/plugin.json` | `~/.claude/skills/` or `.claude/skills/` |
+| Codex | `plugin.json` + `.claude-plugin/marketplace.json` | `~/.agents/skills/` or `.agents/skills/` |
+| Cursor | `.cursor-plugin/plugin.json` | via `npx skills add` |
+| Antigravity | `.antigravity-plugin/plugin.json` | `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace) |
+| Grok Build | `.cursor-plugin/marketplace.json` | `~/.agents/skills/`, and it also loads `~/.claude/skills/` and `~/.codex/skills/` |
+
+## Use it
+
+Just talk like xQc. Each skill fires when your prompt matches its trigger:
+
+```text
+swarm it: add a leaderboard, a shop and a daily reward
+```
+
+```text
+let me cook. new idea: a tycoon game where you run a lemonade stand
+```
+
+Or call a skill by name:
+
+| Agent | How to call a skill |
+|:------|:--------------------|
+| Claude Code | `/xqcstack:swarm` as a plugin, `/swarm` if you copied the skills |
+| Codex | `$swarm`, or `/skills` to list them |
+| Antigravity | `/swarm` |
+| Grok Build | type `/` in Agent chat |
 
 ## Validate and test
 
@@ -86,21 +128,6 @@ python3 scripts/run_evals.py --judge   # plus LLM rubric grading of the reply (~
 ```
 
 `evals/` has one trigger case per skill (did the right skill fire, plus an LLM-graded quality check) and two negative cases, where none of these skills should fire. CI runs only the free checks on every push.
-
-## Layout
-
-```
-skills/<name>/SKILL.md      the skills
-plugin.json                 Agent Plugin manifest (Codex, Grok Build)
-.claude-plugin/             Claude Code plugin + marketplace
-.cursor-plugin/             Cursor / Grok Build plugin + marketplace
-.antigravity-plugin/        Antigravity plugin
-evals/<skill>--<case>/      claude plugin eval cases
-scripts/                    validator, its tests, eval runner
-notes/                      transcript notes (video IDs + quotes)
-```
-
-Sources: [notes/xqc-prompting-notes.md](notes/xqc-prompting-notes.md). "Execution is everything here."
 
 ## License
 
