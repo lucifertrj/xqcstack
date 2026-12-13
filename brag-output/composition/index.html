@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0e0e10;
+        --panel: #18181b;
+        --purple: #9146ff;
+        --green: #00f593;
+        --ink: #efeff1;
+        --mute: #adadb8;
+        --red: #eb0400;
+        --font-display: "Archivo Black", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+        --font-body: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-body); color: var(--ink); background: var(--ground); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .ch { opacity: 0; }
+
+      /* ---------- shared stream window ---------- */
+      .win { position: absolute; background: var(--panel); border: 3px solid var(--purple); border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 60px rgba(145,70,255,.35); }
+      .win-bar { height: 54px; background: var(--purple); display: flex; align-items: center; padding: 0 16px; gap: 12px; font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: #fff; position: relative; z-index: 2; }
+      .win-bar .dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.55); }
+      .win-bar .live { margin-left: auto; background: var(--red); padding: 2px 12px; border-radius: 6px; font-family: var(--font-body); font-weight: 900; font-size: 28px; }
+      .win .shot { position: relative; width: 100%; height: calc(100% - 54px); overflow: hidden; }
+      .win img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+      .cap { position: absolute; background: #000; border-left: 10px solid var(--green); padding: 18px 26px; font-family: var(--font-display); font-size: 50px; line-height: 1.15; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+      .cap .tag { display: inline-block; background: var(--red); color: #fff; padding: 0 12px; margin-right: 10px; }
+
+      /* ---------- scene 1/2: stream ---------- */
+      #s-stream { background: radial-gradient(ellipse at 30% 40%, #1f1238 0%, var(--ground) 65%); }
+      #topbar { position: absolute; left: 60px; top: 28px; display: flex; align-items: center; gap: 18px; font-family: var(--font-display); font-size: 34px; }
+      #topbar .live { background: var(--red); padding: 4px 14px; border-radius: 8px; font-size: 26px; }
+      #topbar .viewers { font-family: var(--font-mono); font-size: 24px; color: var(--mute); }
+      #win1 { left: 60px; top: 110px; width: 1220px; height: 731px; }
+      #cap1 { left: 60px; top: 870px; width: 1340px; }
+      #win2 { left: 470px; top: 140px; width: 920px; height: 590px; }
+      #cap2 { left: 430px; top: 770px; width: 980px; font-size: 56px; border-left-color: var(--purple); }
+      #chat { position: absolute; right: 40px; top: 110px; width: 440px; height: 920px; background: rgba(24,24,27,.92); border: 2px solid #2f2f35; border-radius: 14px; overflow: hidden; }
+      #chat-head { position: relative; z-index: 2; background: #18181b; height: 56px; border-bottom: 2px solid #2f2f35; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; letter-spacing: .08em; color: var(--mute); }
+      #chat-list { position: absolute; left: 0; right: 0; top: 70px; padding: 0 20px; }
+      .msg { font-size: 28px; line-height: 1.35; margin-bottom: 14px; color: var(--ink); }
+      .msg b { font-weight: 700; }
+
+      /* ---------- scene 3: reveal ---------- */
+      #s-reveal { background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #logo { font-family: var(--font-display); font-size: 250px; letter-spacing: -0.04em; color: #fff; text-shadow: 0 0 60px rgba(145,70,255,.9), 0 0 140px rgba(145,70,255,.5); line-height: 1; }
+      #logo span { color: var(--purple); }
+      #sub { margin-top: 40px; font-family: var(--font-display); font-size: 66px; color: var(--green); }
+
+      /* ---------- scene 4: skills grid ---------- */
+      #s-skills { background: radial-gradient(ellipse at 50% 0%, #22143f 0%, var(--ground) 60%); }
+      #grid-head { position: absolute; left: 80px; top: 56px; font-family: var(--font-display); font-size: 64px; }
+      #grid-head span { color: var(--purple); }
+      .card { position: absolute; width: 560px; height: 380px; background: var(--panel); border: 3px solid #2f2f35; border-radius: 18px; padding: 30px 34px; }
+      .card .num { position: absolute; right: 26px; top: 22px; font-family: var(--font-display); font-size: 64px; color: rgba(145,70,255,.35); }
+      .card .prompt { background: #000; border: 2px solid var(--green); border-radius: 10px; padding: 14px 18px; font-family: var(--font-mono); font-weight: 700; font-size: 30px; color: var(--green); width: 390px; white-space: nowrap; }
+      .card .name { margin-top: 28px; font-family: var(--font-display); font-size: 50px; line-height: 1.05; color: #fff; }
+      .card .slug { margin-top: 8px; font-family: var(--font-mono); font-size: 26px; color: #b996ff; }
+      .card .what { margin-top: 16px; font-size: 28px; line-height: 1.3; color: var(--mute); }
+      #c1 { left: 80px; top: 190px; } #c2 { left: 680px; top: 190px; } #c3 { left: 1280px; top: 190px; }
+      #c4 { left: 80px; top: 610px; } #c5 { left: 680px; top: 610px; } #c6 { left: 1280px; top: 610px; }
+
+      /* ---------- scene 5: be quiet ---------- */
+      #s-quiet { background: #000; }
+      #win3 { left: 140px; top: 150px; width: 760px; height: 730px; border-color: var(--red); box-shadow: 0 0 80px rgba(235,4,0,.45); }
+      #win3 .win-bar { background: var(--red); }
+      #win3 img { object-fit: cover; object-position: center top; }
+      #cap5 { left: 980px; top: 360px; width: 820px; font-size: 64px; border-left-color: var(--red); }
+
+      /* ---------- scene 6: outro ---------- */
+      #s-outro { background: radial-gradient(ellipse at 50% 50%, #22143f 0%, #000 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #o-logo { font-family: var(--font-display); font-size: 120px; color: #fff; text-shadow: 0 0 50px rgba(145,70,255,.8); }
+      #o-logo span { color: var(--purple); }
+      #term { margin-top: 40px; background: #000; border: 3px solid var(--green); border-radius: 14px; padding: 28px 40px; font-family: var(--font-mono); font-weight: 700; font-size: 46px; color: var(--green); white-space: nowrap; }
+      #o-url { margin-top: 34px; font-family: var(--font-mono); font-size: 36px; color: var(--ink); }
+      #o-fan { margin-top: 26px; font-size: 30px; color: var(--mute); }
+
+      .flash { position: absolute; inset: 0; background: #fff; z-index: 50; }
+      .flash-inner { position: absolute; inset: 0; background: #fff; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+
+      <!-- ===== Scene 1+2: the stream (0 – 8.0) ===== -->
+      <div id="s-stream" class="scene clip" data-start="0" data-duration="7.5" data-track-index="0" data-track-kind="graphics" style="z-index:1">
+        <div id="topbar"><span class="live">LIVE</span><span>VIBE CODING A GAME WITH AGENTS</span></div>
+        <div id="win1" class="win">
+          <div class="win-bar"><i class="dot"></i><i class="dot"></i><span>xqc_stream.exe</span><span class="live">LIVE</span></div>
+          <div class="shot"><img src="assets/img/xqc-stream.jpg" alt="" /></div>
+        </div>
+        <div id="cap1" class="cap"><span class="tag">BREAKING</span><span class="type">xQc is swarming coding agents to build a game.</span></div>
+        <div id="chat" data-layout-ignore>
+          <div id="chat-head">STREAM CHAT</div>
+          <div id="chat-list">
+            <div class="msg"><b style="color:#ff7f50">tokenburner</b>: SWARM IT</div>
+            <div class="msg"><b style="color:#00f593">agentmaxxer</b>: W</div>
+            <div class="msg"><b style="color:#1e90ff">vibecoder99</b>: sub agents out the wazoo</div>
+            <div class="msg"><b style="color:#ff69b4">npc_dev</b>: KEKW</div>
+            <div class="msg"><b style="color:#daa520">garage_guy</b>: LET HIM COOK</div>
+            <div class="msg"><b style="color:#9acd32">promptlord</b>: bang bang bang</div>
+            <div class="msg"><b style="color:#ff4500">cratehauler</b>: is he actually coding??</div>
+            <div class="msg"><b style="color:#8a2be2">ultra_mode</b>: SWARM EVERYTHING</div>
+            <div class="msg"><b style="color:#00ced1">slopwizard</b>: absolute cinema</div>
+            <div class="msg"><b style="color:#ff7f50">tokenburner</b>: out of tokens? never</div>
+            <div class="msg"><b style="color:#1e90ff">vibecoder99</b>: W W W W</div>
+            <div class="msg"><b style="color:#daa520">garage_guy</b>: spawn me in</div>
+            <div class="msg"><b style="color:#ff69b4">npc_dev</b>: chat is this real</div>
+            <div class="msg"><b style="color:#9acd32">promptlord</b>: SWARM IT HARDER</div>
+            <div class="msg"><b style="color:#00f593">agentmaxxer</b>: lock in</div>
+            <div class="msg"><b style="color:#8a2be2">ultra_mode</b>: super mega ultra cook</div>
+            <div class="msg"><b style="color:#00ced1">slopwizard</b>: PogU</div>
+            <div class="msg"><b style="color:#ff4500">cratehauler</b>: the agents are cooking</div>
+            <div class="msg"><b style="color:#1e90ff">vibecoder99</b>: W streamer</div>
+            <div class="msg"><b style="color:#ff7f50">tokenburner</b>: SWARM IT</div>
+          </div>
+        </div>
+        <div id="win2" class="win">
+          <div class="win-bar"><i class="dot"></i><i class="dot"></i><span>xqc_cam2.exe</span><span class="live">LIVE</span></div>
+          <div class="shot"><img src="assets/img/xqc-stare.jpg" alt="" /></div>
+        </div>
+        <div id="cap2" class="cap"><span class="type">"My job is to write slop prompts."</span></div>
+      </div>
+
+      <!-- ===== Scene 3: reveal (8.0 – 11.6) ===== -->
+      <div id="s-reveal" class="scene clip" data-start="7.5" data-duration="3.1" data-track-index="0" data-track-kind="graphics" style="z-index:2">
+        <div id="logo">xqc<span>stack</span></div>
+        <div id="sub">6 Agent Skills. Prompt like xQc.</div>
+      </div>
+
+      <!-- ===== Scene 4: six skills (11.6 – 21.0) ===== -->
+      <div id="s-skills" class="scene clip" data-start="10.6" data-duration="9.9" data-track-index="0" data-track-kind="graphics" style="z-index:3">
+        <div id="grid-head">Type the phrase. <span>The skill fires.</span></div>
+        <div id="c1" class="card"><div class="num" data-layout-ignore>01</div><div class="prompt"><span class="type">&gt; swarm it</span></div><div class="name">Swarm</div><div class="slug">/swarm</div><div class="what">One task, parallel subagents, one merged report.</div></div>
+        <div id="c2" class="card"><div class="num" data-layout-ignore>02</div><div class="prompt"><span class="type">&gt; swarm everything</span></div><div class="name">Ultra Mode</div><div class="slug">/swarm-everything-ultra-mode</div><div class="what">Swarm every task for the whole session.</div></div>
+        <div id="c3" class="card"><div class="num" data-layout-ignore>03</div><div class="prompt" style="font-size:25px"><span class="type">&gt; super mega ultra cook</span></div><div class="name">Super Overload</div><div class="slug">/super-overload</div><div class="what">More agents, more variants, blind bakeoffs.</div></div>
+        <div id="c4" class="card"><div class="num" data-layout-ignore>04</div><div class="prompt"><span class="type">&gt; let me cook</span></div><div class="name">Cook Mode</div><div class="slug">/cook-mode</div><div class="what">Rotify the idea. Bones first. Don't overcook.</div></div>
+        <div id="c5" class="card"><div class="num" data-layout-ignore>05</div><div class="prompt"><span class="type">&gt; spawn me in</span></div><div class="name">Narrate It</div><div class="slug">/narrate-it</div><div class="what">Your play-test narration becomes a fix list.</div></div>
+        <div id="c6" class="card"><div class="num" data-layout-ignore>06</div><div class="prompt"><span class="type">&gt; absolute cinema</span></div><div class="name">Good Cop Bad Cop</div><div class="slug">/good-cop-bad-cop</div><div class="what">Keep the hits. Redo the garbage.</div></div>
+      </div>
+
+      <!-- ===== Scene 5: be quiet (21.0 – 23.0) ===== -->
+      <div id="s-quiet" class="scene clip" data-start="20.5" data-duration="2" data-track-index="0" data-track-kind="graphics" style="z-index:4">
+        <div id="win3" class="win">
+          <div class="win-bar"><i class="dot"></i><i class="dot"></i><span>chat_moderation.exe</span><span class="live">ERROR</span></div>
+          <div class="shot"><img src="assets/img/xqc-bequiet.png" alt="" /></div>
+        </div>
+        <div id="cap5" class="cap"><span class="type">chat, be quiet.</span></div>
+      </div>
+
+      <!-- ===== Scene 6: outro (23.0 – 25.0) ===== -->
+      <div id="s-outro" class="scene clip" data-start="22.5" data-duration="2.5" data-track-index="0" data-track-kind="graphics" style="z-index:5">
+        <div id="o-logo">xqc<span>stack</span></div>
+        <div id="term"><span class="type">$ claude plugin install xqcstack@xqcstack</span></div>
+        <div id="o-url">github.com/lucifertrj/xqcstack</div>
+        <div id="o-fan">fan project · not affiliated with xQc</div>
+      </div>
+
+      <!-- ===== flashes on hard cuts ===== -->
+      <div id="fl1" class="flash clip" data-start="4.7" data-duration="0.2" data-track-index="1" data-layout-ignore style="background:transparent"><div class="flash-inner"></div></div>
+      <div id="fl2" class="flash clip" data-start="7.5" data-duration="0.25" data-track-index="1" data-layout-ignore style="background:transparent"><div class="flash-inner"></div></div>
+      <div id="fl3" class="flash clip" data-start="20.5" data-duration="0.2" data-track-index="1" data-layout-ignore style="background:transparent"><div class="flash-inner" style="background:#eb0400"></div></div>
+
+      <!-- ===== music ===== -->
+      <audio id="music" class="clip" data-start="0" data-duration="25" data-track-index="2" data-volume="0.16" data-fade-in="0.3" data-fade-out="1.2" src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"></audio>
+
+      <!-- ===== voiceover ===== -->
+      <audio id="vo1" class="clip" data-start="0.3" data-duration="3.00" data-track-index="3" data-volume="1" src="assets/vo/l1.wav"></audio>
+      <audio id="vo2" class="clip" data-start="4.85" data-duration="2.18" data-track-index="3" data-volume="1" src="assets/vo/l2.wav"></audio>
+      <audio id="vo3" class="clip" data-start="7.6" data-duration="3.00" data-track-index="3" data-volume="1" src="assets/vo/l3.wav"></audio>
+      <audio id="vok1" class="clip" data-start="11.1" data-duration="0.73" data-track-index="3" data-volume="1" src="assets/vo/k1.wav"></audio>
+      <audio id="vok2" class="clip" data-start="12.6" data-duration="1.00" data-track-index="3" data-volume="1" src="assets/vo/k2.wav"></audio>
+      <audio id="vok3" class="clip" data-start="14.1" data-duration="1.34" data-track-index="3" data-volume="1" src="assets/vo/k3.wav"></audio>
+      <audio id="vok4" class="clip" data-start="15.6" data-duration="0.77" data-track-index="3" data-volume="1" src="assets/vo/k4.wav"></audio>
+      <audio id="vok5" class="clip" data-start="17.1" data-duration="0.83" data-track-index="3" data-volume="1" src="assets/vo/k5.wav"></audio>
+      <audio id="vok6" class="clip" data-start="18.6" data-duration="1.00" data-track-index="3" data-volume="1" src="assets/vo/k6.wav"></audio>
+      <audio id="vo5" class="clip" data-start="20.6" data-duration="1.22" data-track-index="3" data-volume="1" src="assets/vo/l5.wav"></audio>
+      <audio id="vo6" class="clip" data-start="22.65" data-duration="1.43" data-track-index="3" data-volume="1" src="assets/vo/l6.wav"></audio>
+
+      <!-- ===== sfx ===== -->
+      <audio id="sx-pop1" class="clip" data-start="0.12" data-duration="0.19" data-track-index="4" data-volume="0.7" src="assets/sfx/drop_002.ogg"></audio>
+      <audio id="sx-k1a" class="clip" data-start="0.95" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-001.wav"></audio>
+      <audio id="sx-k1b" class="clip" data-start="1.35" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-004.wav"></audio>
+      <audio id="sx-k1c" class="clip" data-start="1.75" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-007.wav"></audio>
+      <audio id="sx-k1d" class="clip" data-start="2.15" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-002.wav"></audio>
+      <audio id="sx-pop2" class="clip" data-start="4.72" data-duration="0.19" data-track-index="4" data-volume="0.7" src="assets/sfx/drop_002.ogg"></audio>
+      <audio id="sx-k2a" class="clip" data-start="5.25" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-009.wav"></audio>
+      <audio id="sx-k2b" class="clip" data-start="5.6" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-001.wav"></audio>
+      <audio id="sx-k2c" class="clip" data-start="5.95" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-004.wav"></audio>
+      <audio id="sx-bong" class="clip" data-start="7.52" data-duration="0.12" data-track-index="4" data-volume="0.8" src="assets/sfx/bong_001.ogg"></audio>
+      <audio id="sx-c1" class="clip" data-start="11.42" data-duration="0.69" data-track-index="4" data-volume="0.6" src="assets/sfx/card-place-1.ogg"></audio>
+      <audio id="sx-c2" class="clip" data-start="12.92" data-duration="0.46" data-track-index="4" data-volume="0.6" src="assets/sfx/card-place-2.ogg"></audio>
+      <audio id="sx-c3" class="clip" data-start="14.42" data-duration="0.88" data-track-index="4" data-volume="0.6" src="assets/sfx/card-place-3.ogg"></audio>
+      <audio id="sx-c4" class="clip" data-start="15.92" data-duration="0.69" data-track-index="4" data-volume="0.6" src="assets/sfx/card-place-1.ogg"></audio>
+      <audio id="sx-c5" class="clip" data-start="17.42" data-duration="0.46" data-track-index="4" data-volume="0.6" src="assets/sfx/card-place-2.ogg"></audio>
+      <audio id="sx-c6" class="clip" data-start="18.92" data-duration="0.88" data-track-index="4" data-volume="0.6" src="assets/sfx/card-place-3.ogg"></audio>
+      <audio id="sx-err" class="clip" data-start="20.5" data-duration="0.50" data-track-index="4" data-volume="0.55" src="assets/sfx/error_005.ogg"></audio>
+      <audio id="sx-k5a" class="clip" data-start="20.85" data-duration="0.25" data-track-index="5" data-volume="0.3" src="assets/sfx/keypress-007.wav"></audio>
+      <audio id="sx-k5b" class="clip" data-start="21.15" data-duration="0.25" data-track-index="5" data-volume="0.3" src="assets/sfx/keypress-002.wav"></audio>
+      <audio id="sx-k6a" class="clip" data-start="22.8" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-009.wav"></audio>
+      <audio id="sx-k6b" class="clip" data-start="23.1" data-duration="0.25" data-track-index="4" data-volume="0.3" src="assets/sfx/keypress-001.wav"></audio>
+      <audio id="sx-enter" class="clip" data-start="23.4" data-duration="0.01" data-track-index="4" data-volume="0.6" src="assets/sfx/click_003.ogg"></audio>
+    </div>
+
+    <script>
+      // Split every .type element into per-character spans (static markup prep, no timing).
+      document.querySelectorAll(".type").forEach((el) => {
+        const t = el.textContent;
+        el.textContent = "";
+        for (const c of t) {
+          const s = document.createElement("span");
+          s.className = "ch";
+          s.textContent = c;
+          el.appendChild(s);
+        }
+      });
+      const chars = (sel) => document.querySelectorAll(sel + " .type .ch");
+      const typeOn = (tl, sel, at, dur) => {
+        const cs = chars(sel);
+        tl.to(cs, { opacity: 1, duration: 0.001, ease: "none", stagger: dur / cs.length }, at);
+      };
+      const pop = (tl, sel, at, rot = 0) =>
+        tl.fromTo(sel, { scale: 0.55, opacity: 0, rotation: rot - 6 }, { scale: 1, opacity: 1, rotation: rot, duration: 0.32, ease: "back.out(2.2)" }, at);
+
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- Scene 1: breaking stream (0 – 4.7) ----
+      tl.fromTo("#topbar", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0);
+      tl.fromTo("#chat", { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 0.05);
+      tl.fromTo("#chat-list", { y: 0 }, { y: -600, duration: 7.2, ease: "none" }, 0.2);
+      pop(tl, "#win1", 0.12);
+      tl.fromTo("#win1 img", { scale: 1.0 }, { scale: 1.12, duration: 4.6, ease: "none" }, 0.1);
+      tl.fromTo("#cap1", { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "power3.out" }, 0.7);
+      typeOn(tl, "#cap1", 0.9, 1.4); // ends ~2.3s, holds to 4.7
+      tl.to("#cap1", { opacity: 0, duration: 0.12 }, 4.6);
+
+      // ---- Scene 2: slop prompts (4.7 – 7.5) ----
+      pop(tl, "#win2", 4.72, -3);
+      tl.to("#win1", { filter: "brightness(0.45)", duration: 0.2 }, 4.72);
+      tl.fromTo("#win2 img", { scale: 1.0 }, { scale: 1.15, duration: 2.8, ease: "none" }, 4.72);
+      tl.fromTo("#cap2", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.22, ease: "power3.out" }, 5.05);
+      typeOn(tl, "#cap2", 5.2, 0.85); // ends ~6.05, holds to 7.5
+      tl.fromTo("#cap2", { rotation: 0 }, { rotation: -1.5, duration: 0.08, yoyo: true, repeat: 3 }, 6.1);
+
+      // ---- flashes ----
+      tl.fromTo("#fl1 .flash-inner", { opacity: 0.85 }, { opacity: 0, duration: 0.18 }, 4.7);
+      tl.fromTo("#fl2 .flash-inner", { opacity: 1 }, { opacity: 0, duration: 0.24 }, 7.5);
+      tl.fromTo("#fl3 .flash-inner", { opacity: 0.7 }, { opacity: 0, duration: 0.18 }, 20.5);
+
+      // ---- Scene 3: reveal (7.5 – 10.6) ---- beat-locked: 7.52s
+      tl.fromTo("#logo", { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.26, ease: "power4.in" }, 7.5);
+      tl.to("#logo", { y: -12, duration: 0.06, yoyo: true, repeat: 3 }, 7.78);
+      tl.to("#logo", { scale: 1.06, duration: 2.5, ease: "none" }, 8.05);
+      tl.fromTo("#sub", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 8.52); // beat 8.52
+
+      // ---- Scene 4: six skills (10.6 – 20.5) ---- beat-grid: 11.02, 12.52, 14.02, 15.52, 17.02, 18.52
+      tl.fromTo("#grid-head", { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 10.65);
+      [11.02, 12.52, 14.02, 15.52, 17.02, 18.52].forEach((t, i) => {
+        const id = "#c" + (i + 1);
+        tl.fromTo(id, { scale: 0.6, opacity: 0, y: 40 }, { scale: 1, opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, t - 0.02);
+        typeOn(tl, id + " .prompt", t + 0.05, 0.32);
+        tl.fromTo([id + " .name", id + " .slug", id + " .what"], { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, stagger: 0.06, ease: "power3.out" }, t + 0.4);
+        tl.fromTo(id, { borderColor: "#9146ff" }, { borderColor: "#00f593", duration: 0.15 }, t + 0.4);
+        tl.to(id, { borderColor: "#2f2f35", duration: 0.4 }, t + 0.9);
+      });
+
+      // ---- Scene 5: be quiet (20.5 – 22.5) ---- beat-locked: 20.51s
+      pop(tl, "#win3", 20.5, 2);
+      tl.fromTo("#win3", { x: 0 }, { x: 14, duration: 0.05, yoyo: true, repeat: 5, ease: "none" }, 20.8);
+      tl.fromTo("#cap5", { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, ease: "power3.out" }, 20.65);
+      typeOn(tl, "#cap5", 20.8, 0.45); // ends ~21.25, holds to 22.5
+
+      // ---- Scene 6: outro (22.5 – 25.0) ---- beat-locked: 22.51s
+      tl.fromTo("#o-logo", { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: "power4.out" }, 22.5);
+      tl.fromTo("#term", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, ease: "power3.out" }, 22.55);
+      typeOn(tl, "#term", 22.7, 0.65);
+      tl.fromTo(["#o-url", "#o-fan"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.2, stagger: 0.08, ease: "power3.out" }, 22.62);
+      tl.fromTo("#term", { boxShadow: "0 0 0px rgba(0,245,147,0)" }, { boxShadow: "0 0 60px rgba(0,245,147,.7)", duration: 0.3 }, 23.4);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

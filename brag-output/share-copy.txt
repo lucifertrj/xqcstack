@@ -1,0 +1,3 @@
+BREAKING: xQc IS SWARMING CODING AGENTS TO BUILD A GAME.
+xqcstack is 6 Agent Skills so your coding agent speaks xQc: "swarm it", "let me cook", "absolute cinema". Sub agents out the wazoo.
+github.com/lucifertrj/xqcstack
