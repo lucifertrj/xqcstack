@@ -1,4 +1,4 @@
-# xqcstack: Prompt Like xQc Agent SKills
+# xqcstack: Prompt Your Coding Agent Like xQc with Agent Skills
 
 <p align="center">
   <img src="assets/xqc.png" alt="xQc" width="360">
@@ -105,3 +105,7 @@ Sources: [notes/xqc-prompting-notes.md](notes/xqc-prompting-notes.md). "Executio
 ## License
 
 MIT, see [LICENSE](LICENSE). xqcstack is a fan project and isn't affiliated with xQc. The quotes come from his public streams.
+
+## Acknowledgements
+
+All the prompting in these skills comes from [xQc's YouTube channel](https://www.youtube.com/@xQcOW), mainly his "xQc Tries Vibe Coding a Roblox Game" series. Go watch him cook.
