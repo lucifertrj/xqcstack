@@ -1,0 +1,8 @@
+---
+type: tool_used
+tool: Skill
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(swarm|swarm-everything-ultra-mode|super-overload|cook-mode|narrate-it|good-cop-bad-cop)"'
+min: 0
+max: 0
+arm: both
+---
