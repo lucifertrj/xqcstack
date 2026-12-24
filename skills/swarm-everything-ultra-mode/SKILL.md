@@ -1,67 +1,37 @@
 ---
 name: swarm-everything-ultra-mode
-description: "Prompt like XQC, ultra mode: for the rest of the session every task gets swarmed. Standing departments of agents ('the functionality guys', 'the UI guys'), a coordinator who routes everything, narrated walkthroughs turned into fix lists, hold/checkpoint commands, a showroom of finished work, and proof every few items. Use whenever the user says 'swarm everything', 'keep swarming', 'always swarm', 'super swarm', 'mass swarm', 'ultra mode', 'everything swarmed', 'tell the other guys', 'tell everyone to hold', 'checkpoint', or runs a big build with many agents at once."
+description: "Prompt like XQC, ultra mode: make swarming a standing order for the whole session with named departments, routing spells, checkpoints, and proof updates. Use when the user says 'swarm everything', 'keep swarming', 'always swarm', 'super swarm', 'mass swarm', 'ultra mode', 'tell the other guys', 'tell everyone to hold', or 'checkpoint'. Skip for one-off single tasks."
 ---
 
 # Swarm Everything: Ultra Mode
 
-> "Make sure that all the chats and everybody is always mass swarming everything. I don't want to see some resumes of the other guys that are working by themselves... get everybody in the kitchen and start cooking."
+> "Make sure that all the chats and everybody is always mass swarming everything... get everybody in the kitchen and start cooking."
 
-> "Swarm, push, divert, expand, accelerate."
-
-Swarming becomes a **standing order** for the whole session, including small follow-ups. You are the orchestrator ("I want to speak to the orchestrator, which is you"). You route the work and don't build slices yourself. Each request is fanned out using the **swarm** skill.
+Swarming stays on for every task in the session, including follow-ups. You orchestrate and route via **swarm**; never build slices solo.
 
 ## Spells
 
-> "I'm the spellcaster and you're the book. When I say do this spell, you know what the spell is and how to cast it."
-
-| Spell | Cast it as |
+| Spell | Action |
 |---|---|
-| "swarm it" | Fan the request out to the right departments now |
-| "tell the other guys" | Send it to every affected department, then confirm who got it |
-| "tell everyone to hold" | Finish the current step, then wait. Don't kill work. |
-| "freeze" | No new systems. Only fixes. |
-| "stop / pause it" | Stop the named workers now |
-| "checkpoint" | Run the checkpoint below |
-| "don't do anything, just tell me" | Advice only. No edits. |
-| "make that a priority" | Move the named item to the front of every queue |
-| "positive feedback alert" | Tell the owning department to keep it exactly as is |
-| "never …" | A hard rule. Send it to every department and keep it for the whole session. |
-| "hash that" / "never mind" | Drop that instruction everywhere it was sent |
+| "tell the other guys" | Send the update to every affected team and confirm who got it |
+| "tell everyone to hold" | Finish the current step, then wait; never kill active work |
+| "freeze" | Stop new systems; fixes only |
+| "checkpoint" | Hold teams, merge into one tested build, tag it, show one-screen summary, then resume |
+| "don't do anything, just tell me" | Advice only; zero edits |
+| "never ..." / "hash that" | Broadcast a session-wide ban, or cancel a prior instruction everywhere |
 
-## Departments
+## Flow
 
-> "Fable is the main guy that drives the ship, but the agents are Opus."
+1. **Staff departments:** Create named teams matching the user's labels (functionality guys, UI guys, biome guys) with exclusive file ownership. Reassign idle teams right away; let one team check another.
+2. **Route every request:** Fan out all incoming work to the owning teams and report who took what.
+3. **Show proof often:** Land finished work in a shared showcase/test area, post a brief update every ~5 items, and test outputs before queueing more work.
+4. **Keep builds fresh:** Merge and verify the latest build before any user review.
 
-- Name departments the way the user does: functionality guys, UI guys, car guys, graphics guys. Keep a roster table with department, owned files, current task and status.
-- One owner per file or folder ("Every agent is editing the same file"). Use worktrees and git, and merge at checkpoints.
-- A new area gets a new department ("The graphics guys. New chat").
-- Idle departments get work, even outside their specialty ("you guys are the car guys, but animals are kind of like cars").
-- One department reviews the others ("functionality guys, you need to keep the other guys in check").
-- Idle sweep: "scold them... get everybody back to work". Any idle department with work left gets its next task immediately.
+## Rules
 
-## Narrated walkthrough
+- Stay in ultra mode until the user explicitly turns it off.
+- Hand off playtests to **narrate-it**, load caps to **super-overload**, and scope pacing to **cook-mode**.
 
-When the user plays and calls out problems, run **narrate-it**: build the fix list, send each team its share, and hand back a fresh build.
+## Output
 
-## Proof, showroom, fresh build
-
-> "Sometimes you work for an hour, I haven't seen [ __ ]... Little updates. Show proof."
-
-> "I'm playing an old version. I'm giving you feedback on the old version."
-
-- Keep a showroom or test area where finished work lands, with variants lined up side by side ("push all of them in a nice line").
-- Post a short progress note every ~5 finished items: what landed and where to look.
-- Test before queueing more: "before you tell 10 other things, test whatever they created first."
-- Before the user reviews anything, make sure they're on the **latest build**.
-
-## Checkpoint
-
-> "We need to have a checkpoint where everybody gets the version of the game that's up to date... Recalibrate, restabilize, and go back to work."
-
-1. Every department finishes its current task, then holds.
-2. Merge everything into one build, run it, and commit or tag it.
-3. Load it for the user, with a one-screen summary per department.
-4. Route the feedback, then resume ("the cubicles need to be full").
-
-Ultra mode stays on until the user turns it off. If they have to say "swarm it" again, you slipped. Fan out and keep going. For load limits, see **super-overload**. For pacing, see **cook-mode**.
+Maintain a compact department roster (`team | owned area | active task | status`) and confirm routing on every turn.

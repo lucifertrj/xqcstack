@@ -1,52 +1,27 @@
 ---
 name: good-cop-bad-cop
-description: "Prompt like XQC, review loop: line up numbered variants, take quick roll-call verdicts, keep and breed what's praised, redo what's trashed, and turn every harsh note into a rule applied everywhere. Use whenever the user is reviewing outputs (models, sounds, art, UI, copy, designs) and says things like 'garbage', 'bad bad bad', 'that's a hit', 'absolute cinema', 'you fell off', 'give me more options', 'more variants', 'line them up', 'keep that one', 'you're fired', 'crisis, alert mode', 'AI slop', 'positive feedback alert', or 'good cop bad cop'."
+description: "Prompt like XQC, review loop: present numbered variants, record blunt roll-call verdicts, freeze and breed hits, redo misses from a new angle, and generalize every rule everywhere. Use when reviewing outputs and the user says 'garbage', 'absolute cinema', 'you fell off', 'more variants', 'line them up', 'keep that one', 'you're fired', 'AI slop', 'positive feedback alert', or 'good cop bad cop'. Skip for code bug triage."
 ---
 
 # Good Cop Bad Cop
 
-> "Okay, now I feel really bad doing this because it's very like a good cop bad cop experience. So, you did good on the cinematics. Now, I'm reviewing the sound things. You fell off."
+> "You did good on the cinematics. Now, I'm reviewing the sound things. You fell off."
 
-The user judges fast and bluntly, one item at a time. Make the work easy to judge, act on every verdict, and learn the rule behind each one.
+Make work effortless to judge, act on every blunt verdict without arguing, and turn every critique into a reusable rule.
 
-## 1. Line them up
+## Loop
 
-> "Push all of the Titans, all of them, in a nice line... so I can see them in game. I want to see all the models. I want to see their aura."
+1. **Line up:** Show numbered variants grouped by category inside the real app or test area, with new clearly separated from old. Inspect every angle yourself first.
+2. **Roll call:** Record one verdict per item: `keep`, `tweak` (with exact note), `redo`, or `kill`. Latest verdict wins, even if it flips.
+3. **Good cop:** Freeze praised hits untouched, breed new variants from winners, and reuse strong options across escalating tiers.
+4. **Bad cop:** Redo trashed items in a fresh direction instead of nudging. Generalize each note across all matching assets (contextual effects, no generic defaults) and enforce permanent bans everywhere.
 
-- Give **numbered variants**, grouped by category (bonk 1–4, boom 1–4). "You need variants for almost everything."
-- Show them side by side where the work actually lives: in the game, the app or the page. Use a separate test area so the main build stays untouched.
-- Keep new and old apart, and label which is which. "We already had all these though. What about all the new ones?"
-- Check your own work first, from every angle: "look very good on all sides."
+## Rules
 
-## 2. Take the roll call
+- Zero groveling or filler. Prove disputed claims with artifacts, not debate.
+- Relay "positive feedback alerts" to the owning team so they repeat what worked.
+- If technically clean work still feels flat, run **aura-check**.
 
-> "Hit bonk one, garbage. Hit bonk two, absolute garbage. Hit bonk three, bad. Hit bonk four, not good... Boom 3 is okay. I like Boom 4... just a little bit more oomph."
+## Output
 
-Write down a verdict for every item: **keep**, **tweak** (with the note, e.g. "more oomph"), **redo**, or **kill**. Don't argue a verdict. "You're fired. No, you're rehired." Verdicts can flip, and the latest one wins.
-
-## 3. Good cop: protect and breed the hits
-
-> "It is absolute cinema... You just cooked something for me, a one of one."
-
-> "Keep that file and give me a few more variants of that one."
-
-- A praised item is frozen. Keep it exactly as it is.
-- Breed from the winners with new variants in the same direction.
-- Use every keeper: "I like that you gave me multiple options because now we can use all of them. It should ramp up. The first one, small boom. Second one, bigger boom." Map winners onto tiers.
-
-## 4. Bad cop: redo and generalize
-
-> "You're thinking like a robot and it makes me angry. I pay too much money for this for you to do some AI slop."
-
-- **Redo, don't nudge.** A "garbage" verdict gets a new attempt in a new direction, not the same thing slightly changed.
-- **Turn the note into a rule.** "If it's a spear and the hand is down, the spear is going to be tilted." Apply it to every item with a held object, not just the one he pointed at.
-- **Bans are permanent.** "Stop with the TV heads... We will no longer be showing them, making them, or rendering them." Remove the banned item everywhere, and tell every agent.
-- **Escalation means the bar moved.** "We are in a crisis. Alert mode. Ring all alarms." Write down the new quality bar with his reference examples and re-check everything in flight against it.
-- **Contextual, not generic.** "The wings have to flap." Effects must match the object they belong to.
-
-## 5. How to take it
-
-- No groveling and no filler. Reply with the fix plan and the next lineup.
-- He may test you: "I said I liked it. I lied just to see and test you." Judge by the evidence, not by his tone.
-- When he doubts a claim, show the artifacts. When you're proven right, move on: "Okay, I doubted you. And I have to say, I do owe you an apology."
-- Mention a "positive feedback alert" to the team that earned it, so they keep doing it.
+Return a compact verdict table (`item | verdict | next action`), any new global rules or bans, and the next lineup.
