@@ -28,7 +28,7 @@ Turn rapid spoken ideas into working builds in small visible steps. Execute the 
 ## Rules
 
 - Run and verify the build yourself before claiming it works.
-- Hand off feel/presence upgrades to **aura-check**, variant judging to **good-cop-bad-cop**, and playtests to **narrate-it**.
+- Hand off feel/presence upgrades to **aura-check**, game graphics/tech specs to **game-glossary**, variant judging to **good-cop-bad-cop**, and playtests to **narrate-it**.
 
 ## Output
 

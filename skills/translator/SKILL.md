@@ -19,6 +19,7 @@ Read past rambling noise, step into the right specialist, and upgrade vague phra
 
 - Preserve the user's taste and edge; never flatten bold ideas into bland boilerplate.
 - Stay proportional: a small tweak gets a 3-line prompt, not a spec doc. Teach through the swap list without lecturing.
+- For game rendering, lighting, feel, audio, or world-building terms, pull from **game-glossary**.
 
 ## Output
 

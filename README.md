@@ -20,6 +20,7 @@
 | `good-cop-bad-cop` | [Good Cop Bad Cop](skills/good-cop-bad-cop/) | Review loop: numbered variants, roll-call verdicts, keep and breed the hits, redo the garbage. | "absolute cinema" / "garbage" |
 | `translator` | [Translator](skills/translator/) | Prompt translator: decode messy slop prompts, step into the right domain expert, and swap mumbo jumbo for the good words. | "translate my slop" |
 | `aura-check` | [Aura Check](skills/aura-check/) | Presence audit: flag technically clean but flat output, kill generic defaults, and upgrade moments with concrete framing, pacing, and punch. | "aura check" / "no aura" |
+| `game-glossary` | [Game Glossary](skills/game-glossary/) | Game dev subject expert: clustered rendering, lighting, materials, worlds, feel, audio, and performance reference for prompting and building new games. | "game glossary" / "rendering stack" |
 
 ## Install
 
@@ -63,7 +64,7 @@ In the Agents Window, open **Customize**, choose **From GitHub Repository**, ent
 One command with the [`skills`](https://github.com/vercel-labs/skills) CLI. It works with Cursor, Codex, Copilot, Gemini CLI, opencode and more. Add `-g` to install globally.
 
 ```bash
-npx skills add https://github.com/lucifertrj/xqcstack            # all eight skills
+npx skills add https://github.com/lucifertrj/xqcstack            # all nine skills
 npx skills add https://github.com/lucifertrj/xqcstack --skill swarm   # just one
 ```
 
@@ -125,7 +126,7 @@ All three are free and run offline.
 Evals run through your coding agent. `scripts/run_evals.py` sends each case in `evals/` to `claude -p` with this plugin loaded, then grades the trace with code:
 
 ```bash
-python3 scripts/run_evals.py           # did the right skill fire? (~$0.20 for all 10 cases)
+python3 scripts/run_evals.py           # did the right skill fire? (~$0.20 for all 11 cases)
 python3 scripts/run_evals.py --judge   # plus LLM rubric grading of the reply (~$1 per case)
 ```
 
