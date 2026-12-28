@@ -1,7 +1,7 @@
 # xqcstack: Prompt Your Coding Agent Like xQc with Agent Skills
 
 <p align="center">
-  <img src="assets/xqc.png" alt="xQc" width="360">
+  <img src="assets/xqc-captioned.gif" alt="xQc saying Be quiet. Be quiet. Let Claude cook." width="360">
 </p>
 
 **Prompt like XQC.** Agent skills taken from xQc's vibe-coding streams, where he builds Roblox games by shouting at agent swarms. Now you can vibe code and write prompts like xQc using these Agent Skills. 
